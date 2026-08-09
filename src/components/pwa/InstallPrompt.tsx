@@ -80,7 +80,7 @@ export default function InstallPrompt() {
   }
 
   return (
-    <aside className="install-card" aria-label="Install HealthSprint AI">
+    <aside className="install-card" aria-label="Install HealthSprint">
       <Image
         src="/healthsprint-icon.svg"
         alt=""
@@ -91,7 +91,7 @@ export default function InstallPrompt() {
 
       <div>
         <p className="eyebrow">Installable application</p>
-        <h2>Add HealthSprint AI to your device</h2>
+        <h2>Add HealthSprint to your device</h2>
         <p>
           Open it from your home screen and continue tracking with a
           focused app experience.

@@ -192,7 +192,7 @@ export default function DesktopNavigation() {
         />
 
         <div>
-          <strong>HealthSprint AI</strong>
+          <strong>HealthSprint</strong>
           <small>Nutrition coach</small>
         </div>
       </div>

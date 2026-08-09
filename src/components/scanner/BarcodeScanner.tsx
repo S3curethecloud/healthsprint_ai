@@ -10,6 +10,11 @@ import {
 
 import { BrowserMultiFormatOneDReader } from "@zxing/browser";
 
+import {
+  healthSprintNative,
+  NativeBridgeError,
+} from "@/lib/native/health-sprint-native";
+
 interface BarcodeScannerProps {
   onBarcodeDetected: (barcode: string) => void;
 }
@@ -87,6 +92,36 @@ export default function BarcodeScanner({
 
   const startScanner = useCallback(async () => {
     setError("");
+
+    if (healthSprintNative.isAvailable()) {
+      setStatus(
+        "Opening the native barcode scanner.",
+      );
+
+      try {
+        const result =
+          await healthSprintNative.barcodeScan();
+
+        processBarcode(result.barcode);
+      } catch (scannerError) {
+        if (
+          scannerError instanceof NativeBridgeError &&
+          scannerError.code ===
+            "BARCODE_SCAN_CANCELLED"
+        ) {
+          setStatus(
+            "Barcode scanning was cancelled.",
+          );
+          return;
+        }
+
+        setError(
+          "The native barcode scanner could not complete the scan. Enter the barcode manually.",
+        );
+      }
+
+      return;
+    }
 
     if (!window.isSecureContext) {
       setError(

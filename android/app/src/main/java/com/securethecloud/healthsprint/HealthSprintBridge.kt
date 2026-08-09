@@ -25,6 +25,9 @@ class HealthSprintBridge(
         requestId: String,
         payload: JSONObject,
     ) -> Unit,
+    private val onBarcodeScan: (
+        requestId: String,
+    ) -> Unit,
 ) {
     @JavascriptInterface
     fun postMessage(rawMessage: String) {
@@ -84,6 +87,11 @@ class HealthSprintBridge(
                     onHealthConnectWriteExercise(
                         requestId,
                         payload,
+                    )
+
+                "barcode.scan" ->
+                    onBarcodeScan(
+                        requestId,
                     )
 
                 else ->

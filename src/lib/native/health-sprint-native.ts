@@ -10,7 +10,8 @@ export type NativeAction =
   | "healthConnect.permissions"
   | "healthConnect.readSummary"
   | "healthConnect.writeWeight"
-  | "healthConnect.writeExercise";
+  | "healthConnect.writeExercise"
+  | "barcode.scan";
 
 export type NativeErrorCode =
   | "INVALID_REQUEST"
@@ -23,9 +24,21 @@ export type NativeErrorCode =
   | "INVALID_WEIGHT_PAYLOAD"
   | "INVALID_EXERCISE_PAYLOAD"
   | "WRITE_FAILED"
+  | "BARCODE_SCAN_CANCELLED"
+  | "BARCODE_SCAN_FAILED"
   | "BRIDGE_UNAVAILABLE"
   | "BRIDGE_TIMEOUT"
   | "INVALID_NATIVE_RESPONSE";
+
+export interface BarcodeScanData {
+  barcode: string;
+  format:
+    | "UPC_A"
+    | "UPC_E"
+    | "EAN_8"
+    | "EAN_13"
+    | "UNKNOWN";
+}
 
 export interface AppVersionData {
   bridgeVersion: string;
@@ -331,6 +344,14 @@ export const healthSprintNative = {
   appVersion(): Promise<AppVersionData> {
     return sendNativeRequest<AppVersionData>(
       "app.version",
+    );
+  },
+
+  barcodeScan(): Promise<BarcodeScanData> {
+    return sendNativeRequest<BarcodeScanData>(
+      "barcode.scan",
+      {},
+      INTERACTIVE_PERMISSION_TIMEOUT_MS,
     );
   },
 

@@ -17,12 +17,12 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "HealthSprint AI",
-    template: "%s | HealthSprint AI",
+    default: "HealthSprint",
+    template: "%s | HealthSprint",
   },
   description:
     "A 45-day calorie, nutrition, exercise, hydration, and progress tracker.",
-  applicationName: "HealthSprint AI",
+  applicationName: "HealthSprint",
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
