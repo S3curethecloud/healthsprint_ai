@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   healthSprintNative,
@@ -8,7 +8,7 @@ import {
   type HealthConnectReadSummaryData,
 } from "@/lib/native";
 
-const DEFAULT_RANGE_DAYS = 7;
+const DEFAULT_RANGE_DAYS = 1;
 const MAX_RANGE_DAYS = 45;
 
 function createRange(days: number) {
@@ -68,6 +68,16 @@ export default function HealthConnectSummaryPanel() {
   const [message, setMessage] =
     useState("");
 
+  useEffect(() => {
+    if (!healthSprintNative.isAvailable()) {
+      return;
+    }
+
+    void loadSummary();
+    // Load the default current activity range on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   async function loadSummary() {
     setMessage("");
 
@@ -118,7 +128,7 @@ export default function HealthConnectSummaryPanel() {
       <div className="health-connect-summary-heading">
         <div>
           <p className="eyebrow">
-            Read-only native summary
+            Health activity
           </p>
 
           <h2 id="health-connect-summary-title">
@@ -126,8 +136,8 @@ export default function HealthConnectSummaryPanel() {
           </h2>
 
           <p>
-            Load approved aggregate health data without
-            replacing your locally entered daily metrics.
+            HealthSprint automatically loads your recent
+            approved Health Connect activity.
           </p>
         </div>
 
@@ -252,8 +262,8 @@ export default function HealthConnectSummaryPanel() {
         <div className="health-connect-summary-empty">
           <strong>No native summary loaded</strong>
           <p>
-            Select a range and load data when you are ready.
-            Nothing is read automatically.
+            Health Connect activity will appear here when
+            approved data is available.
           </p>
         </div>
       )}

@@ -263,7 +263,6 @@ export default function BarcodeScanner({
           </p>
         </div>
 
-        <span className="status-chip">Phase 4D</span>
       </div>
 
       <div className="barcode-scanner-grid">
