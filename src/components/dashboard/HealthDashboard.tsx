@@ -20,6 +20,7 @@ import ServingConfirmation, {
 import ApplicationTopBar from "@/components/shell/ApplicationTopBar";
 import DesktopNavigation from "@/components/shell/DesktopNavigation";
 import { dayOneMeals, dayOneWorkout } from "@/data/day-one-plan";
+import { healthSprintNative } from "@/lib/native";
 import type {
   HealthSprintState,
   MealItem,
@@ -53,9 +54,25 @@ function round(value: number) {
   return Math.round(value * 10) / 10;
 }
 
+function createTodayHealthConnectRange() {
+  const endTime = new Date();
+  const startTime = new Date(endTime);
+
+  startTime.setDate(startTime.getDate() - 1);
+
+  return {
+    startTime: startTime.toISOString(),
+    endTime: endTime.toISOString(),
+  };
+}
+
 export default function HealthDashboard() {
   const [state, setState] = useState<HealthSprintState>(defaultState);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [healthConnectStepsSynced, setHealthConnectStepsSynced] =
+    useState(false);
+  const [healthConnectStepMessage, setHealthConnectStepMessage] =
+    useState("");
   const [collapsedMealTypes, setCollapsedMealTypes] = useState<
     Set<MealType>
   >(new Set());
@@ -98,6 +115,75 @@ export default function HealthDashboard() {
 
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [isLoaded, state]);
+
+  useEffect(() => {
+    if (!isLoaded || !healthSprintNative.isAvailable()) {
+      return;
+    }
+
+    let cancelled = false;
+
+    async function syncTodaySteps() {
+      try {
+        const summary =
+          await healthSprintNative.readHealthConnectSummary(
+            createTodayHealthConnectRange(),
+          );
+
+        if (cancelled) {
+          return;
+        }
+
+        if (summary.steps > 0) {
+          setState((current) => ({
+            ...current,
+            metrics: {
+              ...current.metrics,
+              steps: summary.steps,
+            },
+          }));
+
+          setHealthConnectStepsSynced(true);
+          setHealthConnectStepMessage(
+            `${summary.steps.toLocaleString()} steps synced automatically from Health Connect.`,
+          );
+        } else {
+          setHealthConnectStepsSynced(false);
+          setHealthConnectStepMessage(
+            "No Health Connect steps found for today. Manual entry remains available.",
+          );
+        }
+      } catch {
+        if (!cancelled) {
+          setHealthConnectStepsSynced(false);
+          setHealthConnectStepMessage(
+            "Automatic step sync is unavailable. Manual entry remains available.",
+          );
+        }
+      }
+    }
+
+    void syncTodaySteps();
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === "visible") {
+        void syncTodaySteps();
+      }
+    }
+
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibilityChange,
+    );
+
+    return () => {
+      cancelled = true;
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibilityChange,
+      );
+    };
+  }, [isLoaded]);
 
   const allMeals = useMemo(
     () => [...dayOneMeals, ...state.customMeals],
@@ -532,6 +618,7 @@ export default function HealthDashboard() {
                 type="number"
                 min="0"
                 value={state.metrics.steps}
+                readOnly={healthConnectStepsSynced}
                 onChange={(event) =>
                   setState((current) => ({
                     ...current,
@@ -546,6 +633,12 @@ export default function HealthDashboard() {
                 }
               />
             </label>
+
+            {healthConnectStepMessage ? (
+              <small>
+                {healthConnectStepMessage}
+              </small>
+            ) : null}
 
             <div className="progress-label">
               <span>{state.metrics.steps.toLocaleString()} steps</span>
