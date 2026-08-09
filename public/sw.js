@@ -75,7 +75,7 @@ async function networkFirst(request) {
       return shellResponse;
     }
 
-    return new Response("HealthSprint AI is currently offline.", {
+    return new Response("HealthSprint is currently offline.", {
       status: 503,
       headers: {
         "Content-Type": "text/plain; charset=utf-8",

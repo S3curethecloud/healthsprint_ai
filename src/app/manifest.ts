@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "HealthSprint AI",
+    name: "HealthSprint",
     short_name: "HealthSprint",
     description:
       "A 45-day nutrition, calorie, hydration, activity, and progress tracker.",
@@ -41,14 +41,14 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: "390x844",
         type: "image/png",
         form_factor: "narrow",
-        label: "HealthSprint AI mobile dashboard",
+        label: "HealthSprint mobile dashboard",
       },
       {
         src: "/screenshots/healthsprint-desktop.png",
         sizes: "1440x900",
         type: "image/png",
         form_factor: "wide",
-        label: "HealthSprint AI desktop dashboard",
+        label: "HealthSprint desktop dashboard",
       },
     ],
   };

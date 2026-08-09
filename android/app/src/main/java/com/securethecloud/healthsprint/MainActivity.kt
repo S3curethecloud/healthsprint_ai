@@ -25,10 +25,32 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.securethecloud.healthsprint.databinding.ActivityMainBinding
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanner
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var nativeBridge: HealthSprintBridge
+
+    private val barcodeScanner: GmsBarcodeScanner by lazy {
+        val options =
+            GmsBarcodeScannerOptions.Builder()
+                .setBarcodeFormats(
+                    Barcode.FORMAT_UPC_A,
+                    Barcode.FORMAT_UPC_E,
+                    Barcode.FORMAT_EAN_8,
+                    Barcode.FORMAT_EAN_13,
+                )
+                .enableAutoZoom()
+                .build()
+
+        GmsBarcodeScanning.getClient(
+            this,
+            options,
+        )
+    }
 
     private val healthConnectManager by lazy {
         HealthConnectManager(applicationContext)
@@ -280,6 +302,14 @@ class MainActivity : AppCompatActivity() {
                         )
                     }
                 },
+                onBarcodeScan = {
+                    requestId ->
+                    runOnUiThread {
+                        handleBarcodeScan(
+                            requestId,
+                        )
+                    }
+                },
             )
 
         webView.addJavascriptInterface(
@@ -349,6 +379,75 @@ class MainActivity : AppCompatActivity() {
                 }
             }
     }
+
+    private fun handleBarcodeScan(
+        requestId: String,
+    ) {
+        barcodeScanner
+            .startScan()
+            .addOnSuccessListener { barcode ->
+                val rawValue =
+                    barcode.rawValue
+                        ?.filter(Char::isDigit)
+                        .orEmpty()
+
+                if (
+                    rawValue.length !in
+                    setOf(8, 12, 13, 14)
+                ) {
+                    nativeBridge.emitError(
+                        requestId = requestId,
+                        code = "BARCODE_SCAN_FAILED",
+                        message =
+                            "The scanned barcode was not a supported retail barcode.",
+                    )
+
+                    return@addOnSuccessListener
+                }
+
+                nativeBridge.emitSuccess(
+                    requestId = requestId,
+                    data = JSONObject()
+                        .put(
+                            "barcode",
+                            rawValue,
+                        )
+                        .put(
+                            "format",
+                            barcodeFormatName(
+                                barcode.format,
+                            ),
+                        ),
+                )
+            }
+            .addOnCanceledListener {
+                nativeBridge.emitError(
+                    requestId = requestId,
+                    code = "BARCODE_SCAN_CANCELLED",
+                    message =
+                        "Barcode scanning was cancelled.",
+                )
+            }
+            .addOnFailureListener {
+                nativeBridge.emitError(
+                    requestId = requestId,
+                    code = "BARCODE_SCAN_FAILED",
+                    message =
+                        "The barcode scanner could not complete the scan.",
+                )
+            }
+    }
+
+    private fun barcodeFormatName(
+        format: Int,
+    ): String =
+        when (format) {
+            Barcode.FORMAT_UPC_A -> "UPC_A"
+            Barcode.FORMAT_UPC_E -> "UPC_E"
+            Barcode.FORMAT_EAN_8 -> "EAN_8"
+            Barcode.FORMAT_EAN_13 -> "EAN_13"
+            else -> "UNKNOWN"
+        }
 
     private fun handleHealthConnectStatus(
         requestId: String,

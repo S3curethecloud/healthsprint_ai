@@ -263,7 +263,7 @@ export default function HealthDashboard() {
   if (!isLoaded) {
     return (
       <main className="app-shell" id="dashboard">
-        <div className="loading-card">Loading HealthSprint AI...</div>
+        <div className="loading-card">Loading HealthSprint...</div>
       </main>
     );
   }
@@ -279,7 +279,7 @@ export default function HealthDashboard() {
           <header className="hero">
         <div>
           <p className="eyebrow">45-Day Nutrition and Fitness Coach</p>
-          <h1>HealthSprint AI</h1>
+          <h1>HealthSprint</h1>
           <p className="hero-copy">
             Track your meals, calories, movement, water, and daily
             commitments without losing sight of the full 45-day goal.
@@ -792,7 +792,7 @@ export default function HealthDashboard() {
           <p className="eyebrow">Health guardrail</p>
           <h2>Progress over punishment</h2>
           <p>
-            HealthSprint AI is a tracking tool, not a medical device.
+            HealthSprint is a tracking tool, not a medical device.
             Avoid crash dieting or unusually low calorie intake. Speak
             with a qualified clinician before major diet or exercise
             changes, particularly when managing medication or a medical
